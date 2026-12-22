@@ -25,6 +25,13 @@ export const SITE = {
 
 export type Hours = { days: Record<Locale, string>; time: string };
 
+/**
+ * El mismo horario que `hours`, en un formato que se puede calcular: alimenta
+ * el "abierto ahora" y el JSON-LD. Si cambia uno, cambia el otro.
+ * Días: 0 = domingo. Horas en minutos desde la medianoche, hora local del truck.
+ */
+export type Shift = { days: number[]; open: number; close: number };
+
 export type Location = {
   id: string;
   city: string;
@@ -32,6 +39,9 @@ export type Location = {
   address: string | null;
   mapsQuery: string;
   hours: Hours[];
+  /** Zona horaria IANA del truck: el visitante puede estar en otra. */
+  timeZone: string;
+  schedule: Shift[];
   verified: boolean;
 };
 
@@ -43,6 +53,8 @@ export const LOCATIONS: Location[] = [
     address: null,
     mapsQuery: "El Parce Grill Utah",
     hours: [],
+    timeZone: "America/Denver",
+    schedule: [],
     verified: false,
   },
   {
@@ -55,6 +67,11 @@ export const LOCATIONS: Location[] = [
       { days: { es: "Domingo a viernes", en: "Sunday to Friday" }, time: "6:00 PM – 11:00 PM" },
       { days: { es: "Sábado", en: "Saturday" }, time: "8:00 PM – 12:00 AM" },
     ],
+    timeZone: "America/Los_Angeles",
+    schedule: [
+      { days: [0, 1, 2, 3, 4, 5], open: 18 * 60, close: 23 * 60 },
+      { days: [6], open: 20 * 60, close: 24 * 60 },
+    ],
     verified: true,
   },
 ];
@@ -65,9 +82,12 @@ export type MenuItem = {
   /** El nombre no se traduce; sí la descripción. */
   description: Record<Locale, string>;
   tag: Record<Locale, string> | null;
-  image: string;
-  width: number;
-  height: number;
+  /** Nombre corto, el que va gigante en la carta. */
+  short: string;
+  /** Fondo de la pantalla del plato. Lleva texto blanco: contraste de 4,5 o más. */
+  color: string;
+  /** Foto recortada, sin fondo. Null si no hay foto: no se inventa una. */
+  cut: string | null;
 };
 
 export const MENU: MenuItem[] = [
@@ -79,9 +99,9 @@ export const MENU: MenuItem[] = [
       en: "100% beef, melted cheddar, smoked bacon, criollo chimichurri, red onion, lettuce and shoestring potato.",
     },
     tag: { es: "La insignia", en: "The signature" },
-    image: "/gallery/dsc05947.webp",
-    width: 1200,
-    height: 1800,
+    short: "Colombiana",
+    color: "#7b1e58",
+    cut: "/platos/colombiana.webp",
   },
   {
     id: "la-clasica",
@@ -91,9 +111,9 @@ export const MENU: MenuItem[] = [
       en: "Double grilled patty, cheddar, tomato, lettuce and red onion on a brioche bun.",
     },
     tag: null,
-    image: "/gallery/dsc06047.webp",
-    width: 1200,
-    height: 1800,
+    short: "Clásica",
+    color: "#c9271c",
+    cut: "/platos/clasica.webp",
   },
   {
     id: "la-desmechada",
@@ -103,9 +123,9 @@ export const MENU: MenuItem[] = [
       en: "Slow pulled beef, bacon, melted cheese and lettuce. The most criollo of them all.",
     },
     tag: null,
-    image: "/gallery/dsc06079.webp",
-    width: 1800,
-    height: 1266,
+    short: "Desmechada",
+    color: "#b34700",
+    cut: "/platos/desmechada.webp",
   },
   {
     id: "la-de-pollo",
@@ -115,9 +135,9 @@ export const MENU: MenuItem[] = [
       en: "Grilled chicken breast, bacon, cheddar, sweet plantain and house sauce.",
     },
     tag: null,
-    image: "/gallery/dsc06143.webp",
-    width: 1800,
-    height: 1200,
+    short: "Pollo",
+    color: "#1f6b3a",
+    cut: "/platos/pollo.webp",
   },
   {
     id: "papas-de-la-casa",
@@ -127,9 +147,9 @@ export const MENU: MenuItem[] = [
       en: "Rustic fries with cilantro and spices. The side nobody leaves behind.",
     },
     tag: { es: "Para compartir", en: "To share" },
-    image: "/gallery/dsc06058.webp",
-    width: 1800,
-    height: 1200,
+    short: "Papas",
+    color: "#0f5c6e",
+    cut: "/platos/papas.webp",
   },
   {
     id: "mazorcada",
@@ -139,25 +159,24 @@ export const MENU: MenuItem[] = [
       en: "Corn off the cob loaded with meats, cheese and sauces. All of Colombia in one bowl.",
     },
     tag: { es: "Solo en el truck", en: "Truck only" },
-    image: "/gallery/dsc06089.webp",
-    width: 1800,
-    height: 1200,
+    // PENDIENTE: no hay foto de la mazorcada. La que había (dsc06089) es una
+    // hamburguesa con papas, y mostraba otro plato con su nombre.
+    short: "Mazorcada",
+    color: "#1f4e9e",
+    cut: null,
   },
 ];
 
 /**
- * Curaduría de la galería. Se excluyen las fotos que ya cargan el hero y la
- * carta para que la página no repita el mismo plato dos veces; el orden alterna
- * vertical y horizontal a propósito, que es lo que le da ritmo a la retícula.
+ * Curaduría de la galería. Alterna vertical y horizontal para dar ritmo.
  */
 export const GALLERY_IDS = [
-  "dsc05962",
-  "dsc05951",
   "dsc06036",
   "dsc05957",
   "dsc06093",
   "dsc06081",
   "dsc06027",
   "dsc06152",
-  "dsc05964",
+  "dsc06079",
+  "dsc06143",
 ];

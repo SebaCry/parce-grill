@@ -1,14 +1,17 @@
 /**
  * Capturas de revisión de la landing.
  *
- * La secuencia de la hamburguesa sólo se puede juzgar en fotogramas concretos
+ * La película de la portada sólo se puede juzgar en fotogramas concretos
  * del recorrido, así que el script posiciona el scroll en fracciones exactas de
- * la sección con pin y espera a que la timeline asiente antes de disparar.
+ * la portada fija y espera a que la escena asiente antes de disparar.
  *
  *   node scripts/shoot.mjs [--url=...] [--vp=1440x900] [--only=burger]
+ *
+ * Si Playwright no encuentra su navegador, CHROME_PATH apunta a otro Chromium.
  */
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
+import { GPU } from "./lib/gpu.mjs";
 
 const arg = (name, fallback) =>
   process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1] ?? fallback;
@@ -18,16 +21,19 @@ const [vw, vh] = arg("vp", "1440x900").split("x").map(Number);
 const ONLY = arg("only", null);
 const OUT = `tmp/shots/${vw}x${vh}${arg("motion", null) === "reduce" ? "-reduce" : ""}`;
 
-/** Instantes del recorrido con pin que vale la pena mirar. */
-const BURGER_FRAMES = [0, 0.14, 0.3, 0.45, 0.55, 0.7, 0.86, 0.95, 1];
+/** Instantes del recorrido que vale la pena mirar. */
+const BURGER_FRAMES = [0, 0.2, 0.4, 0.6, 0.8, 1];
 
 await mkdir(OUT, { recursive: true });
 
 // `--motion=reduce` fotografía la variante accesible: sin timeline, sin Lenis,
-// y con la ficha estática de la hamburguesa en lugar del escenario con pin.
+// y con la primera toma quieta.
 const REDUCE = arg("motion", null) === "reduce";
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  args: GPU,
+  executablePath: process.env.CHROME_PATH,
+});
 const page = await browser.newPage({
   viewport: { width: vw, height: vh },
   deviceScaleFactor: 1,
@@ -59,12 +65,12 @@ async function settleAt(y) {
 
 if ((!ONLY || ONLY === "burger") && !REDUCE) {
   const box = await page.evaluate(() => {
-    const el = document.querySelector("#la-colombiana");
+    const el = document.querySelector("#inicio");
     if (!el) return null;
     const r = el.getBoundingClientRect();
     return { top: r.top + window.scrollY, height: el.scrollHeight };
   });
-  if (!box) throw new Error("No se encontró #la-colombiana");
+  if (!box) throw new Error("No se encontró #inicio");
 
   // El recorrido útil termina una ventana antes del final de la sección: a
   // partir de ahí el sticky ya se despegó.
@@ -80,12 +86,12 @@ if ((!ONLY || ONLY === "burger") && !REDUCE) {
 if (!ONLY || ONLY === "page") {
   for (const [name, selector] of [
     ["hero", "#inicio"],
-    ["colombiana", "#la-colombiana"],
-    ["historia", "#historia"],
     ["carta", "#carta"],
-    ["galeria", "#galeria"],
-    ["pedir", "#pedir"],
+    ["historia", "#historia"],
+    ["fotos", "#fotos"],
     ["donde", "#donde-estamos"],
+    ["pedir", "#pedir"],
+    ["pie", "footer"],
   ]) {
     const top = await page.evaluate((sel) => {
       const el = document.querySelector(sel);

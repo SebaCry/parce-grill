@@ -10,12 +10,16 @@
  *   node scripts/audit.mjs [--url=http://localhost:3001/es] [--vp=390x844]
  */
 import { chromium } from "playwright";
+import { GPU } from "./lib/gpu.mjs";
 
 const arg = (n, d) => process.argv.find((a) => a.startsWith(`--${n}=`))?.split("=")[1] ?? d;
 const URL_BASE = arg("url", "http://localhost:3001/es");
 const [vw, vh] = arg("vp", "1440x900").split("x").map(Number);
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  args: GPU,
+  executablePath: process.env.CHROME_PATH,
+});
 const page = await browser.newPage({ viewport: { width: vw, height: vh } });
 
 const failures = [];
@@ -78,10 +82,7 @@ const a11y = await page.evaluate(() => {
     const name = (b.getAttribute("aria-label") ?? b.textContent ?? "").trim();
     if (!name) out.push(`<button> sin nombre accesible`);
   }
-  // Sólo cuentan los <h1> renderizados. La página lleva dos en el marcado —el
-  // de la secuencia animada y el de su equivalente para movimiento reducido—
-  // pero `display:none` deja uno fuera del árbol de accesibilidad, así que en
-  // cada modo se expone exactamente uno.
+  // Sólo cuentan los <h1> renderizados.
   const h1 = [...document.querySelectorAll("h1")].filter((el) => el.getClientRects().length > 0);
   if (h1.length !== 1) out.push(`se esperaba exactamente un <h1> visible, hay ${h1.length}`);
   if (!document.documentElement.getAttribute("lang")) out.push("<html> sin lang");

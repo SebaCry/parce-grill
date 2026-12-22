@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
-import { BurgerSequence } from "@/components/sections/burger-sequence";
-import { Story } from "@/components/sections/story";
+import { OrderBar } from "@/components/order-bar";
+import { Hero } from "@/components/sections/hero";
 import { Menu } from "@/components/sections/menu";
 import { Gallery } from "@/components/sections/gallery";
-import { Order } from "@/components/sections/order";
 import { Locations } from "@/components/sections/locations";
+import { Order } from "@/components/sections/order";
 import { SiteFooter } from "@/components/sections/site-footer";
 import { getDictionary, isLocale } from "@/lib/i18n";
 
@@ -17,18 +17,16 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
   return (
     <>
       <SiteHeader dict={dict} lang={lang} />
-      {/* La secuencia de la hamburguesa abre la página: es el primer golpe de
-          efecto y además contiene el titular de la marca, así que no hay un
-          hero de foto por delante. */}
+      {/* La cámara termina dentro de la hamburguesa y sale en la carta: van pegadas. */}
       <main id="contenido">
-        <BurgerSequence dict={dict} lang={lang} />
-        <Story dict={dict} />
+        <Hero dict={dict} />
         <Menu dict={dict} lang={lang} />
         <Gallery dict={dict} />
-        <Order dict={dict} />
         <Locations dict={dict} lang={lang} />
+        <Order dict={dict} />
       </main>
       <SiteFooter dict={dict} lang={lang} />
+      <OrderBar dict={dict} />
     </>
   );
 }

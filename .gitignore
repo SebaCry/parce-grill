@@ -44,3 +44,8 @@ next-env.d.ts
 # secuencia y logs del servidor de desarrollo. Se regeneran con
 # `npm run assets` y `node scripts/shoot.mjs`.
 /tmp/
+
+# Modelo 3D original (140 MB, GitHub corta en 100). El que usa la página sale de
+# `npm run model` y sí se versiona: public/models/hamburguesa.glb
+/assets/models/*.glb
+/*.glb

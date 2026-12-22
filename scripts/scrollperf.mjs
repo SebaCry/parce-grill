@@ -1,14 +1,15 @@
 /**
  * Mide la fluidez del scroll donde de verdad duele: un móvil de gama media.
  *
- * Emula viewport táctil, estrangula la CPU y recorre la secuencia de la
- * hamburguesa registrando el tiempo entre fotogramas. Lo que importa no es la
+ * Emula viewport táctil, estrangula la CPU y recorre la película de
+ * la portada registrando el tiempo entre fotogramas. Lo que importa no es la
  * media —que casi siempre sale bien— sino el percentil 95 y cuántos fotogramas
  * pasan de 32 ms, que son los tirones que el usuario siente como "va lento".
  *
  *   node scripts/scrollperf.mjs [--url=...] [--cpu=4] [--vp=390x844]
  */
 import { chromium } from "playwright";
+import { GPU } from "./lib/gpu.mjs";
 
 const arg = (n, d) => process.argv.find((a) => a.startsWith(`--${n}=`))?.split("=")[1] ?? d;
 const URL_BASE = arg("url", "http://localhost:3001/es");
@@ -16,7 +17,10 @@ const [vw, vh] = arg("vp", "390x844").split("x").map(Number);
 const CPU = Number(arg("cpu", "4"));
 const LABEL = arg("label", "actual");
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  args: GPU,
+  executablePath: process.env.CHROME_PATH,
+});
 const context = await browser.newContext({
   viewport: { width: vw, height: vh },
   deviceScaleFactor: 3,
@@ -30,30 +34,14 @@ const page = await context.newPage();
 const cdp = await context.newCDPSession(page);
 await cdp.send("Emulation.setCPUThrottlingRate", { rate: CPU });
 
-/**
- * `--kill=grain,blur,shadow,glow` desactiva sospechosos por CSS antes de medir.
- * Sirve para atribuir el coste a un culpable concreto en vez de aplicar cuatro
- * arreglos a la vez y no saber cuál sirvió.
- */
-const KILL = (arg("kill", "") || "").split(",").filter(Boolean);
-const KILL_CSS = {
-  grain: ".grain-overlay { display: none !important; }",
-  blur: "header { backdrop-filter: none !important; background: #0b0b0c !important; }",
-  shadow: "#la-colombiana img { filter: none !important; }",
-  glow: "#la-colombiana .blur-3xl { filter: none !important; }",
-};
-
 await page.goto(URL_BASE, { waitUntil: "networkidle" });
-if (KILL.length) {
-  await page.addStyleTag({ content: KILL.map((k) => KILL_CSS[k] ?? "").join("\n") });
-}
-await page.waitForTimeout(1200);
+await page.waitForTimeout(4000);
 
 // Recorre la sección con pin en pasos pequeños, como un dedo arrastrando, y
 // anota el intervalo real entre fotogramas pintados.
 const stats = await page.evaluate(async () => {
-  const section = document.querySelector("#la-colombiana");
-  if (!section) throw new Error("No se encontró #la-colombiana");
+  const section = document.querySelector("#inicio");
+  if (!section) throw new Error("No se encontró #inicio");
   const top = section.getBoundingClientRect().top + window.scrollY;
   const travel = section.scrollHeight - window.innerHeight;
 

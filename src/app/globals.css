@@ -1,66 +1,52 @@
 @import "tailwindcss";
 
+/* Brasa: carbón, fuego y queso. La portada es una película en 3D y cada plato
+   de la carta trae su propio color (data/site.ts). */
 @theme {
-  /* Noche de parrilla. El carbón es el lienzo; el color entra sólo como filo. */
-  --color-carbon: #0b0b0c;
-  --color-carbon-2: #131315;
-  --color-carbon-3: #1c1c1f;
-  --color-hueso: #f4efe6;
-  --color-humo: #8f8a82;
+  /* Cheddar: el color de los botones de pedir. */
+  --color-amarillo: #ffc83d;
+  --color-rojo: #d3300f;
+  /* Carbón: el fondo de la película. */
+  --color-tinta: #1a0a06;
+  --color-papel: #ffffff;
 
-  /* Brasa: el único color que pide clic. */
-  --color-ember: #ff4d1c;
-  --color-ember-soft: #ff7a4d;
-
-  /* Bandera. Nunca los tres juntos como bloques planos: filos, subrayados,
-     hovers. Azul y rojo van levantados respecto al Pantone oficial porque
-     sobre carbón el original se hunde y no pasa contraste. */
-  --color-amarillo: #ffce00;
-  --color-azul: #1e4fd8;
-  --color-rojo: #e01b33;
-
-  --font-display: var(--font-archivo), "Arial Black", system-ui, sans-serif;
-  --font-sans: var(--font-inter-tight), system-ui, sans-serif;
+  --font-display: var(--font-dela), Impact, sans-serif;
+  --font-script: var(--font-yellowtail), cursive;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --animate-marquee: marquee 40s linear infinite;
+  --animate-rayos: rayos 90s linear infinite;
+  --animate-pulse-dot: pulse-dot 1.8s ease-out infinite;
 }
 
-@keyframes marquee {
+@keyframes rayos {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes pulse-dot {
   from {
-    transform: translate3d(0, 0, 0);
+    box-shadow: 0 0 0 0 rgb(61 220 132 / 0.7);
   }
   to {
-    transform: translate3d(-50%, 0, 0);
+    box-shadow: 0 0 0 10px rgb(61 220 132 / 0);
   }
 }
 
-/* Escala fluida. Un solo clamp por paso evita una cascada de media queries y
-   mantiene la proporción del cartel entre 360px y 1920px. */
 @layer base {
   :root {
-    /* Los topes están calibrados contra la palabra más larga de cada nivel en
-       español, que es el idioma de referencia y el que produce las líneas más
-       largas: "HAMBURGUESA" en el hero y "COLOMBIA"/"PARRILLA" en los titulares
-       de sección. Subirlos parte esas palabras en dos y descuadra la página. */
-    /* El hero está atado a dos palabras: "HAMBURGUESA" a 390px de ancho marca
-       el mínimo, y "just any burger" —la línea más larga del inglés— marca el
-       máximo. A este peso y anchura cada letra ocupa ~0.825em, así que subir de
-       7vw parte una de las dos en mitad y el titular pierde el golpe.
-       Además comparte pantalla con la hamburguesa armada, que también pide
-       sitio. */
-    /* El `min()` con `svh` es lo que evita que en un monitor ancho y bajo el
-       titular se coma la pantalla y deje a la hamburguesa como un objeto
-       pequeño flotando debajo: en esas ventanas manda la altura, no el ancho. */
-    --step-hero: clamp(2.25rem, min(6.4vw, 11.5svh), 6.75rem);
-    --step-display: clamp(2.25rem, 5.4vw, 5.25rem);
-    --step-title: clamp(1.6rem, 3.2vw, 2.9rem);
-    --step-lead: clamp(1.05rem, 1.5vw, 1.375rem);
+    --step-hero: clamp(1.5rem, min(3.6vw, 7svh), 3.4rem);
+    --step-display: clamp(2.3rem, min(6.4vw, 13svh), 6.5rem);
+    --step-title: clamp(1.3rem, 2.2vw, 1.9rem);
+    --step-lead: clamp(1.05rem, 1.35vw, 1.3rem);
 
-    --gutter: clamp(1.25rem, 5vw, 5.5rem);
+    --gutter: clamp(1.25rem, 5vw, 5rem);
+    /* Alto de la barra fija de pedido en móvil, para no tapar el pie. */
+    --order-bar: 4.5rem;
 
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   html {
@@ -68,36 +54,33 @@
   }
 
   body {
-    background: var(--color-carbon);
-    color: var(--color-hueso);
+    background: var(--color-papel);
+    color: var(--color-tinta);
     font-family: var(--font-sans);
     font-synthesis-weight: none;
-    text-rendering: optimizeLegibility;
     overflow-x: clip;
   }
 
   ::selection {
-    background: var(--color-ember);
-    color: var(--color-carbon);
+    background: var(--color-tinta);
+    color: var(--color-amarillo);
   }
 
-  /* Foco visible sobre carbón: el anillo por defecto del navegador desaparece
-     sobre este fondo. */
+  /* Hay fondos claros, oscuros y de color: el anillo toma el del texto. */
   :focus-visible {
-    outline: 2px solid var(--color-amarillo);
+    outline: 3px solid currentcolor;
     outline-offset: 3px;
-    border-radius: 2px;
+    border-radius: 4px;
   }
 
+  /* Dela Gothic One tiene un solo peso. */
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 800;
-    line-height: 0.88;
-    letter-spacing: -0.03em;
-    text-transform: uppercase;
-    font-stretch: 112%;
+    font-weight: 400;
+    line-height: 1.02;
+    text-wrap: balance;
   }
 }
 
@@ -105,54 +88,6 @@
   padding-inline: var(--gutter);
 }
 
-/* Titular de sección: el número de orden vive en un ::before para que no entre
-   en el flujo del texto ni lo lean los lectores de pantalla. */
-@utility eyebrow {
-  font-family: var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--color-humo);
-}
-
-/* Regla de la bandera: filo tricolor de 3px reutilizable. */
-@utility flag-edge {
-  background-image: linear-gradient(
-    to right,
-    var(--color-amarillo) 0 50%,
-    var(--color-azul) 50% 75%,
-    var(--color-rojo) 75% 100%
-  );
-}
-
-/* Grano fijo sobre todo el documento. Unifica material fotográfico de calidad
-   desigual y le quita el plano digital al carbón.
-
-   Sin `mix-blend-mode`: una capa fija a pantalla completa con modo de fusión
-   obliga al navegador a recomponer el documento entero en cada fotograma del
-   scroll, y eso costaba ~16 ms por fotograma en móvil. A esta opacidad el
-   resultado visual es el mismo.
-
-   En punteros gruesos se retira del todo: en una pantalla de móvil el grano no
-   se aprecia y sí se paga. */
-@utility grain-overlay {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-@media (pointer: coarse) {
-  .grain-overlay {
-    display: none;
-  }
-}
-
-/* Todo el movimiento coreografiado se apaga aquí; cada componente entrega su
-   propio estado final estático. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

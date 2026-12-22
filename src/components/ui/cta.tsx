@@ -1,54 +1,32 @@
-import Link from "next/link";
 import type { ComponentProps } from "react";
 
-type Variant = "ember" | "ghost";
+type Variant = "queso" | "tinta" | "papel" | "borde";
 
 const BASE =
-  "group relative inline-flex items-center gap-3 rounded-full px-7 py-3.5 font-display text-sm tracking-tight uppercase transition-colors duration-300 ease-[var(--ease-out-expo)]";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-bold transition-[background-color,color,transform] duration-200 active:scale-[0.97]";
 
+/** `queso` es el botón de pedir; el resto se escoge por contraste con el fondo. */
 const VARIANTS: Record<Variant, string> = {
-  ember: "bg-ember text-carbon hover:bg-amarillo",
-  ghost: "border border-hueso/25 text-hueso hover:border-amarillo hover:text-amarillo",
+  queso: "bg-amarillo text-tinta hover:bg-white",
+  tinta: "bg-tinta text-white hover:bg-rojo",
+  papel: "bg-papel text-tinta hover:bg-tinta hover:text-white",
+  borde: "border-2 border-current hover:bg-white hover:text-tinta hover:border-white",
 };
 
 type Props = {
   href: string;
-  /** Los destinos externos (DoorDash, WhatsApp, Instagram) salen de la SPA. */
+  /** DoorDash, WhatsApp, Maps e Instagram abren en otra pestaña. */
   external?: boolean;
   variant?: Variant;
 } & Omit<ComponentProps<"a">, "href">;
 
-export function CtaLink({
-  href,
-  external = false,
-  variant = "ember",
-  className = "",
-  children,
-  ...rest
-}: Props) {
-  const classes = `${BASE} ${VARIANTS[variant]} ${className}`;
-  const arrow = (
-    <span
-      aria-hidden="true"
-      className="transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:translate-x-1"
-    >
-      →
-    </span>
-  );
-
-  if (external) {
-    return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className={classes} {...rest}>
-        {children}
-        {arrow}
-      </a>
-    );
-  }
-
+export function CtaLink({ href, external = false, variant = "queso", className = "", ...rest }: Props) {
   return (
-    <Link href={href} className={classes} {...rest}>
-      {children}
-      {arrow}
-    </Link>
+    <a
+      href={href}
+      className={`${BASE} ${VARIANTS[variant]} ${className}`}
+      {...(external && { target: "_blank", rel: "noopener noreferrer" })}
+      {...rest}
+    />
   );
 }

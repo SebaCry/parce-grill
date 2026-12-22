@@ -1,13 +1,13 @@
 # El Parce Grill — landing
 
-Landing bilingüe para **El Parce Grill**, food truck de hamburguesas gourmet
-colombianas en Utah y Temecula (CA). La pieza central es una secuencia de scroll
-donde La Colombiana se desarma en sus ocho ingredientes, se etiqueta uno a uno y
-vuelve a armarse dentro de la caja de la marca.
+Landing bilingüe para **El Parce Grill**, food truck de hamburguesas colombianas
+en Utah y Temecula (CA). La dirección visual es **Brasa**: abre
+con una película en 3D que avanza con el scroll (dos manos, una hamburguesa y el
+fuego), la cámara se mete en el queso y sale en la carta, un plato por pantalla y
+cada uno con su color.
 
 ```bash
 npm install
-npm run assets   # procesa assets/ -> public/  (sólo si cambia el material bruto)
 npm run dev      # http://localhost:3000 -> redirige a /es
 ```
 
@@ -17,211 +17,120 @@ npm run dev      # http://localhost:3000 -> redirige a /es
 |---|---|
 | Next.js 16 · App Router · TypeScript | dos rutas estáticas, `/es` y `/en` |
 | Tailwind CSS v4 | tokens de marca en `src/app/globals.css` |
-| GSAP 3.15 (ScrollTrigger, SplitText) | gratis y con todos los plugins desde la compra por Webflow |
-| Lenis | scroll suave acoplado al tick de GSAP |
-| sharp | pipeline de assets, sólo en build |
+| three.js | la película de la portada; se carga aparte, después del texto |
+| GSAP 3.15 (ScrollTrigger) | el avance de la película, las tiras de fotos y la cabecera que se esconde |
+| Lenis | scroll suave con rueda de ratón, acoplado al tick de GSAP |
+| sharp | pipeline de fotos, sólo en desarrollo |
 | Playwright | capturas de revisión y auditoría, sólo en desarrollo |
 
 ## Estructura
 
 ```
-assets/            material bruto del cliente (fotos originales, logo, lámina de ingredientes)
+assets/              material bruto: fotos originales, logo, empaque, modelo 3D
 scripts/
-  build-assets.mjs  assets/ -> public/: recorta ingredientes, optimiza fotos, escribe manifiestos
-  lib/cutout.mjs    recorte por saturación de los objetos fotografiados sobre negro
-  shoot.mjs         capturas de la secuencia y de cada sección
-  audit.mjs         Web Vitals + repaso de accesibilidad sobre el build de producción
-  scrollperf.mjs    fluidez del scroll en móvil con la CPU estrangulada
-  probe-*.mjs       diagnósticos: rejilla de la lámina, máscaras alfa, geometría del escenario
+  build-assets.mjs   fotos, logo y empaque -> public/ y src/data/gallery.json
+  build-poster.mjs   la portada quieta, para mala señal o equipos sin 3D
+  build-model.mjs    assets/models/ -> public/models/hamburguesa.glb (140 MB a 1,6 MB)
+  test-horario.mjs   prueba del "abierto ahora"
+  shoot.mjs          capturas de la película y de cada sección
+  audit.mjs          Web Vitals + repaso de accesibilidad sobre el build de producción
+  scrollperf.mjs     fluidez del scroll en móvil con la CPU estrangulada
 src/
-  app/[lang]/       layout con metadata y JSON-LD por sede + página
+  app/[lang]/        layout con metadata y JSON-LD por sede + página
   components/
-    sections/       una sección por archivo; burger-sequence.tsx abre la página
-    ui/             la caja en SVG, CTA, reveal
+    sections/        una sección por archivo; hero.tsx es la película y menu.tsx la carta
+    truck-status.tsx "Abierto en Temecula, cierra a las 11 PM"
+    order-bar.tsx    barra fija de pedido en móvil
   lib/
-    burger-timeline.ts  geometría y coreografía de la secuencia (aislada para poder afinarla)
-    gsap.ts             registro de plugins y utilidades de movimiento
-    dictionaries/       todo el copy, es.ts define la forma y en.ts se tipa contra ella
-  data/site.ts      menú, sedes, contacto y enlaces
+    tomas.ts         guion de cámara: una toma por momento del scroll
+    brasa-scene.ts   la escena de three.js: luces, chispas, humo y cámara
+    horario.ts       cálculo del abierto/cerrado en la hora del truck
+    dictionaries/    todo el copy, es.ts define la forma y en.ts se tipa contra ella
+  data/site.ts       menú, sedes, horarios, contacto y enlaces
 ```
 
-## El pipeline de assets
+## La película
 
-`npm run assets` convierte lo que hay en `assets/` en lo que sirve `public/`.
-Lo único no evidente es el recorte de los ingredientes: la lámina es una rejilla
-4×2 con los ocho ingredientes, y de ahí salen las ocho capas con alfa que la
-secuencia despliega en el aire.
+- **Guion.** `lib/tomas.ts` tiene una toma por momento: giro, altura, distancia,
+  punto de mira y corrimiento para dejarle sitio al texto. Las tomas del medio van
+  una a una con `dict.film`; si agregas una, agrega su texto en los dos idiomas.
+- **Efectos.** La escena se dibuja a una textura y un solo shader le pone encima el
+  humo, el aire caliente, el zoom de velocidad y el brillo. La última toma termina
+  en el color del primer plato, y por eso la carta entra sin corte.
+- **El modelo va entero.** Las manos tapan los huecos que dejaron los dedos; las
+  piezas sueltas son cáscaras vacías y se ven rotas. Las muñecas están cortadas:
+  el shader las deshace en la oscuridad. No lleves la cámara atrás (`az` más allá
+  de 1), que ahí el modelo no tiene buena textura.
 
-Han llegado dos láminas —una sobre negro de estudio, otra sobre el tablero de
-transparencia— con los ingredientes en posiciones distintas. Por eso las cajas
-**no** se clavan a mano: `detectCells()` las encuentra por componentes conexas y
-las ordena por filas, de modo que la próxima lámina no obligue a volver a medir.
-Si el recuento no da ocho, el build falla en vez de producir basura.
+- **Imagen fija.** Si el 3D tarda más de 3 s, o el equipo no puede con él, entra
+  `public/models/portada*.webp`. Rehazlas con `npm run poster` (con el sitio
+  corriendo en :3001) si cambias la primera toma o el modelo.
 
-La clave **no** es la luminancia. En la lámina oscura el fondo tiene un
-degradado que llega a lum ~116, por encima de las zonas oscuras del chimichurri;
-en la clara el fondo son dos grises a 187 y 229, más claros que casi todo. Lo
-que separa limpiamente en las dos es la **saturación**: el fondo es neutro y la
-comida es cromática. La luminancia entra sólo como red de seguridad, y en
-sentido contrario según el fondo — sobre negro rescata lo brillante, sobre claro
-lo genuinamente oscuro. Después: cierre morfológico, relleno de los huecos
-pequeños —los grandes se respetan, o el centro de los aros de cebolla acabaría
-siendo un disco negro—, descarte de manchas y pluma en el borde.
+`npm run model` rehace el GLB. El original no está en el repo por su peso.
 
-Queda un paso que no es obvio: **atenuar la sombra**. El cierre morfológico
-engorda la máscara a propósito para no comerse el borde, y de paso se traga la
-sombra del ingrediente. Mientras la capa está sola sobre el carbón no se nota;
-en cuanto se apila sobre otra, aparece como un manchón encima del ingrediente de
-abajo. `foodFactor()` la desvanece con umbrales medidos, no a ojo:
-`probe-halo.mjs` compara las dos poblaciones que hay que separar y en la lámina
-clara da sombra sat p90 ≤ 15 contra comida pálida en 60-130, así que el corte en
-20/24 es holgado. La cebolla es la excepción —su carne blanca es tan poco
-saturada como la sombra— y lleva umbrales propios.
+## La carta
 
-Después, cada capa se escala ×1.9 con Lanczos y un enfoque suave: las celdas de
-la lámina miden ~460 px y en pantalla retina se pintan a más del doble. El
-manifiesto guarda `ratio`, el ancho del elemento como múltiplo de BASE, porque
-tras el sobremuestreo los píxeles del archivo ya no sirven para el layout.
+Carrusel nativo con `scroll-snap`. Cada plato tiene en `data/site.ts` su nombre
+corto, su color y su foto recortada (`public/platos/`, recortes hechos con
+BiRefNet fuera del repo). Las cantidades se suman entre platos y salen escritas en
+el mensaje de WhatsApp; si no se ha sumado nada, pide el plato que se está viendo.
+
+## Las fotos
+
+`npm run assets` convierte `assets/gallery/` en los WebP de `public/gallery/` y
+escribe `src/data/gallery.json`; también saca la foto de redes
+(`hero-burger.webp`), la del empaque y el logo.
 
 > **Cuidado con el orden del pipeline de sharp.** `resize` se aplica ANTES que
-> `composite`, no después. Crear un lienzo, componer el recorte encima y llamar
-> a `resize` esperando escalar el conjunto agranda el lienzo vacío y pega el
-> ingrediente a tamaño original en una esquina: media resolución y medio
-> recuadro transparente, sin ningún error. Por eso `finishLayer()` escala
-> primero y añade el margen con `extend` después.
+> `composite`, no después, sin importar el orden en que se encadenen.
 
-Cada ejecución deja dos hojas de revisión en `tmp/`: una sobre el carbón real
-del sitio y otra sobre magenta, donde cualquier halo o hueco mal cerrado salta a
-la vista.
-
-```bash
-node scripts/build-assets.mjs --only=ingredients   # ciclo corto para afinar el recorte
-node scripts/probe-sheet.mjs [ruta]                # niveles del fondo y cajas detectadas
-node scripts/probe-halo.mjs                        # sombra contra comida pálida, en números
-```
-
-Para cambiar de lámina basta apuntar `GRID` al archivo nuevo y, si el fondo es
-oscuro en vez de claro, poner `SHEET_BG = "dark"`.
-
-## Revisar la secuencia
+## Revisar
 
 Con `npm run dev` levantado:
 
 ```bash
-node scripts/shoot.mjs                       # 9 fotogramas del recorrido + cada sección
+node scripts/shoot.mjs                       # 6 fotogramas de la película + cada sección
 node scripts/shoot.mjs --vp=390x844          # móvil
 node scripts/shoot.mjs --motion=reduce       # variante de movimiento reducido
-node scripts/probe-stage.mjs --at=0          # rectángulos reales, para no medir a ojo
-node scripts/audit.mjs --url=http://localhost:3001/es   # contra `next build && next start`
+node scripts/audit.mjs --url=http://localhost:3001/es   # contra `next build && next start -p 3001`
 ```
 
-La secuencia **abre la página**: no hay hero de foto por delante, la hamburguesa
-armada es lo primero que se ve y esta sección contiene el `h1` de la marca. La
-coreografía vive entera en `src/lib/burger-timeline.ts`, en múltiplos del ancho
-de la hamburguesa y de la altura de la ventana:
+Si Playwright no encuentra su navegador, `CHROME_PATH` apunta a otro.
 
-```
-0.00 → 0.15  apertura    el titular y los botones se retiran; la hamburguesa,
-                         ya armada, avanza hacia la cámara
-0.15 → 0.43  explosión   las ocho capas se separan y el grupo se aleja
-0.43 → 0.62  etiquetas   entra el nombre de cada ingrediente
-0.62 → 0.80  reapilado   salen las etiquetas y las capas vuelven a juntarse
-0.80 → 1.00  encajado    sube la caja, la torre entra y la tapa cierra
-```
+## Rendimiento
 
-Tres cosas que conviene saber antes de tocarla:
-
-- **GSAP reescribe `transform` entero.** Cualquier elemento que anime `y` no
-  puede centrarse con `-translate-1/2` de Tailwind: hay que hacerlo con
-  `xPercent/yPercent` desde GSAP. Costó un rato la primera vez.
-- **La caja son tres SVG con el mismo `viewBox`**, no uno. La hamburguesa se
-  pinta entre el fondo y la pared frontal, y por eso al bajar entra de verdad en
-  la caja en vez de desvanecerse.
-- **Nada de filtros CSS sobre las capas.** Ver la sección siguiente.
-
-## Rendimiento en móvil
-
-El scroll iba a 30 fps en un móvil de gama media, con el 61 % de los fotogramas
-fuera de presupuesto. Medido con `scrollperf.mjs`, el culpable era uno solo:
-`filter: drop-shadow()` sobre las ocho capas. El navegador vuelve a rasterizar
-el filtro cada vez que la capa se transforma, y aquí son ocho moviéndose a la
-vez. Quitarlo bastaba para pasar a 60 fps limpios.
-
-Se intentó conservarla horneándola en el propio WebP, y fue un error que duró
-poco: sobre el carbón del sitio una sombra negra es **invisible mientras la capa
-flota sola** —que es justo cuando debía dar profundidad— y en cambio se ve
-perfectamente cuando las capas se apilan, porque cae encima del ingrediente de
-abajo como un manchón. Aportaba cero donde hacía falta y estropeaba el resto.
-Fuera: la profundidad la dan la escala y el solape.
-
-En el mismo repaso se retiraron otras tres cosas que se pagan por fotograma:
-el `mix-blend-mode` del grano —una capa fija a pantalla completa con modo de
-fusión obliga a recomponer el documento entero—, el `backdrop-filter` de la
-barra fija en punteros gruesos, y el `blur` sobre la brasa de fondo, que ya era
-un degradado suave. Lenis tampoco se monta en táctil: existe para arreglar la
-rueda del ratón, mientras que la inercia del scroll táctil ya la resuelve el
-sistema en el compositor.
-
-```
-                mediana        p95       tirones >32ms
-antes           33.3 ms        50.1 ms   60.9 %
-después         16.7 ms        16.8 ms    0.8 %
-```
-
-```bash
-node scripts/scrollperf.mjs --cpu=4                  # medir
-node scripts/scrollperf.mjs --cpu=4 --kill=shadow    # atribuir el coste a un sospechoso
-```
+- three.js y el modelo se cargan después del primer pintado: el LCP es texto.
+- Resolución adaptable: arranca con un tope de 1,5 millones de píxeles (0,65 en gráficas Intel) y baja sola
+  si la tarjeta no llega a 60 fps. Sólo dibuja mientras la portada está a la vista.
+- El humo lee el azar de una textura; calcularlo por píxel tumbaba las gráficas
+  integradas en los primeros planos.
+- **Nada de `filter`, `drop-shadow`, `backdrop-filter` ni `mix-blend-mode`** en
+  lo que se anima o cubre la pantalla. Tumbó una versión anterior a 30 fps en móvil.
 
 ## Accesibilidad
 
-Con `prefers-reduced-motion: reduce` no hay versión mutilada de la animación: la
-secuencia se sustituye por una ficha de producto con los ocho ingredientes y sus
-nombres, y la historia pasa de scroll horizontal a columna —si no, sus dos
-últimos paneles quedarían fuera de pantalla sin forma de alcanzarlos. Lenis no
-se monta y ninguna timeline se construye.
+Con `prefers-reduced-motion: reduce` no se construye ninguna timeline: queda la
+primera toma quieta, los textos van en lista debajo y Lenis no se monta. Sin WebGL o sin tarjeta gráfica
+queda la imagen fija de la portada y la página funciona igual. El carrusel
+se maneja con teclado, pestañas y flechas.
 
 ## Pendiente de confirmar con el cliente
 
-Marcado en `src/data/site.ts` con `verified: false` y comentarios `PENDIENTE`:
+Marcado en `src/data/site.ts` y en los diccionarios con `verified: false` y
+comentarios `PENDIENTE`:
 
-1. **Dirección y horario del truck en Utah.** Hoy la sede aparece sin dirección
-   y con "horario por confirmar" a propósito: es preferible a inventar una
-   dirección que mande a alguien a la esquina equivocada.
+1. **Dirección y horario del truck en Utah.** Hoy sale "por confirmar", con
+   borde punteado: es preferible a inventar una dirección.
 2. **Enlace directo a su tienda en DoorDash.** Ahora apunta a la búsqueda.
-3. **Precios.** La carta va deliberadamente sin ellos —el menú cambia por plaza
-   y un precio desactualizado cuesta más credibilidad de la que gana— pero si
-   quieren mostrarlos, el sitio es `MENU` en `src/data/site.ts`.
+3. **Precios.** La carta va sin ellos; si los quieren, el sitio es `MENU`.
 4. **Dominio real** en `SITE.url`: alimenta canonical, Open Graph y JSON-LD.
-5. **Logo vectorial (SVG/AI).** El actual es el PNG de su avatar de Instagram,
-   suficiente a los tamaños en que se usa pero no para impresión ni para crecer.
-
-Los nombres de la carta (`La Clásica`, `La Desmechada`, `La de Pollo`) están
-deducidos de sus fotos: conviene que los confirmen o los cambien por los reales.
-
-### 6. Los ocho ingredientes, a más resolución
-
-Es la mejora de calidad que le queda a la página. Las dos láminas recibidas
-miden 2528×1684, así que cada ingrediente sale a ~460 px y el pipeline lo
-sobremuestrea ×1.9 para llegar a los ~900 px a los que se pinta en retina.
-Amplía bien, pero no puede inventar detalle que no está.
-
-Lo ideal sería:
-
-- **Un archivo por ingrediente**, no una lámina — así ninguno pierde resolución
-  por compartir lienzo.
-- **Mínimo 1200 px de ancho** cada uno.
-- **PNG o WebP con canal alfa**, sin sombra proyectada dentro del archivo. Si el
-  recorte ya viene hecho, mejor; si no, el pipeline lo hace igual de bien
-  siempre que el fondo sea neutro.
-- **Mismo ángulo y misma luz en los ocho** — unos 15° por encima del horizonte.
-  Es el requisito que más se nota si falla: un ingrediente fotografiado desde
-  otra altura rompe la ilusión de que la hamburguesa se está desarmando.
-
-Nota sobre remove.bg: su descarga gratuita sale a 0,25 MP (612×408 para la
-lámina entera, ~110 px por ingrediente). Eso es cuatro veces menos de lo que ya
-hay, así que no sirve — hace falta la descarga a resolución completa, o
-directamente el original sin recortar, que el pipeline keyea solo.
+5. **La historia.** Quién, de qué ciudad, desde cuándo. Hoy son las frases
+   de la película,
+   sacadas de su Instagram, sin datos.
+6. **Foto de la mazorcada.** No hay; sale "Pregunte en la ventanilla".
+7. **Los nombres de la carta** (`La Clásica`, `La Desmechada`, `La de Pollo`)
+   están deducidos de sus fotos.
+8. **Logo vectorial (SVG/AI).** El actual es el PNG de su avatar de Instagram.
 
 ## Deploy
 

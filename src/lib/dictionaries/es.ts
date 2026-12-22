@@ -2,22 +2,24 @@
  * Copy en español. Este archivo define la FORMA del diccionario: `en.ts` se
  * tipa contra él, así que añadir una clave aquí obliga a traducirla allá.
  *
- * La voz es la de su propio Instagram: paisa, directa, sin floritura de
- * restaurante. Varias frases son literalmente suyas y se conservan.
+ * La voz es la de su propio Instagram: paisa, directa, de usted, sin floritura
+ * de restaurante. Va del lado de la calle: lo que diría un letrero pintado.
+ *
+ * Los textos con {llaves} se completan en el cliente (estado del truck): el
+ * diccionario viaja del servidor a componentes cliente y no puede llevar
+ * funciones.
  */
 export const es = {
   meta: {
-    title: "El Parce Grill · Hamburguesas gourmet colombianas",
+    title: "El Parce Grill · Hamburguesas colombianas en Utah y Temecula",
     description:
-      "Food truck colombiano en Utah y Temecula. La Colombiana, mazorcada y parrilla con sazón criolla. Pida por DoorDash o pásese por el truck.",
+      "Food truck de hamburguesas colombianas: papa al hilo, chimichurri criollo y tocineta en pan brioche. Abierto de noche en Temecula. Pida por DoorDash o WhatsApp.",
     ogAlt: "La Colombiana, la hamburguesa insignia de El Parce Grill",
   },
 
   nav: {
-    burger: "La Colombiana",
-    story: "Historia",
     menu: "Carta",
-    gallery: "Galería",
+    gallery: "Fotos",
     locations: "Dónde estamos",
     order: "Pedir",
     skipToContent: "Saltar al contenido",
@@ -25,92 +27,79 @@ export const es = {
     menuClose: "Cerrar menú",
   },
 
+  status: {
+    open: "Abierto en {city}, cierra a las {time}",
+    today: "Hoy en {city} desde las {time}",
+    tomorrow: "Mañana en {city} desde las {time}",
+    later: "El {day} en {city} desde las {time}",
+    // Lo que se ve antes de calcular la hora: no depende del reloj, así que el
+    // HTML del servidor y el del cliente coinciden.
+    fallback: "{city}, de noche",
+    days: ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
+  },
+
   hero: {
-    eyebrow: "Food truck colombiano · Utah & Temecula",
-    // Dos líneas, no tres: ahora el titular comparte pantalla con la
-    // hamburguesa armada, y una tercera línea la empujaba fuera de plano.
-    title: ["No es otra", "hamburguesa"],
-    lead: "Es La Colombiana. Sazón criolla, parrilla de verdad y ese bocado que sabe a casa.",
-    cta: "Pedir ahora",
-    ctaSecondary: "Ver la carta",
-    scroll: "Baje y desármela",
+    // Va en letra de brocha, encima del PARCE gigante del 3D.
+    greeting: "¡Ey,",
+    title: "Hamburguesas colombianas",
+    cta: "Ver la carta",
+    scroll: "Baje y métase",
   },
 
-  burger: {
-    eyebrow: "01 — La Colombiana",
-    title: ["Capa", "por capa"],
-    lead: "Ocho piezas. Ninguna de relleno.",
-    outroTitle: ["Y se va", "en su caja"],
-    outroLead:
-      "Lista en minutos, empacada como se debe, caliente hasta la primera mordida.",
-    cta: "Pedir La Colombiana",
-    hint: "Siga bajando",
-    staticNote: "Los ocho ingredientes de La Colombiana, de la base al pan.",
-  },
-
-  story: {
-    eyebrow: "02 — Historia",
-    title: ["De Colombia", "para acá"],
-    panels: [
-      {
-        kicker: "El comienzo",
-        title: "Empezó con una idea",
-        body: "Un sueño que arrancó con una idea, muchas horas y una receta que no se negocia. Hoy se sirve en cada hamburguesa.",
-      },
-      {
-        kicker: "El truck",
-        title: "Parqueamos en Utah",
-        body: "Un food truck, una parrilla y la sazón que trajimos de casa. Se corrió la voz y la fila se hizo sola.",
-      },
-      {
-        kicker: "La expansión",
-        title: "Y llegamos a Temecula",
-        body: "Mismo fuego, misma receta, nueva esquina. California ya sabe a qué sabe Colombia.",
-      },
-      {
-        kicker: "La promesa",
-        title: "Puro amor criollo",
-        body: "Tradición, sazón y ese toque que no se aprende: se hereda. En cada bocado.",
-      },
-    ],
-  },
+  // Los textos de la película. Uno por toma: ver TOMAS en lib/tomas.ts.
+  // PENDIENTE: faltan los datos de verdad de la historia (quién, de qué ciudad,
+  // desde cuándo). Estas frases vienen de su Instagram y no inventan nada.
+  film: [
+    { title: "Queso fundido", body: "Una receta que no se negocia y muchas horas de plancha." },
+    { title: "Tocineta", body: "De la que se asoma por el borde y no pide permiso." },
+    { title: "Carne desmechada", body: "Lenta. La más criolla de todas." },
+    { title: "Esto se hereda", body: "Esa sazón no se aprende. Va en cada bocado." },
+    { title: "De Colombia pa'cá", body: "Parqueamos en Utah con una parrilla. Ahora también en Temecula: mismo fuego, nueva esquina." },
+  ],
 
   menu: {
-    eyebrow: "03 — La carta",
-    title: ["Lo que sale", "de la parrilla"],
-    lead: "Hamburguesas gourmet colombianas, papas de la casa y la mazorcada que nos pide todo el mundo.",
-    priceNote: "Precios y disponibilidad en DoorDash.",
-    orderItem: "Pedir",
+    title: "La carta",
+    priceNote: "Precios y disponibilidad del día en DoorDash.",
+    noPhoto: "Pregunte en la ventanilla",
+    whatsapp: "Pedir por WhatsApp",
+    // Primera línea del mensaje; debajo va la lista de platos.
+    message: "Hola, parce. Quiero pedir:",
+    add: "Sumar",
+    remove: "Quitar",
+    prev: "Plato anterior",
+    next: "Plato siguiente",
   },
 
   gallery: {
-    eyebrow: "04 — Galería",
-    title: ["El parce", "en vivo"],
-    lead: "Lo que sale del truck, sin filtros de más.",
+    title: "Para antojarse",
     follow: "Síganos en Instagram",
   },
 
   order: {
-    eyebrow: "05 — Pedidos",
-    title: ["Pida ya"],
-    lead: "Domicilio por DoorDash o escríbanos directo y lo tenemos listo cuando llegue.",
+    title: "Pídala ya",
+    lead: "A domicilio por DoorDash, o escríbanos y la tenemos lista cuando llegue.",
     doordash: "Pedir por DoorDash",
     whatsapp: "Escribir por WhatsApp",
-    call: "Llamar",
+    whatsappText: "Hola, parce. Quiero hacer un pedido.",
+    call: "O llame:",
   },
 
   locations: {
-    eyebrow: "06 — Dónde estamos",
-    title: ["Búsquenos", "aquí"],
+    title: "Dónde estamos",
     hoursLabel: "Horario",
     directions: "Cómo llegar",
-    soon: "Horario por confirmar",
+    soon: "Dirección y horario por confirmar",
+  },
+
+  bar: {
+    order: "Pedir",
+    directions: "Llegar",
   },
 
   footer: {
-    tagline: "El sabor de Colombia que se siente en el alma.",
+    tagline: "El sabor de Colombia que se siente en el alma",
     rights: "Todos los derechos reservados.",
-    madeWith: "Hecho con fuego en Utah.",
+    madeWith: "Hecho con fuego en Utah y Temecula.",
     nav: "Navegación",
     contact: "Contacto",
   },
@@ -118,7 +107,7 @@ export const es = {
   a11y: {
     langLabel: "Idioma",
     switchTo: "Ver en inglés",
-    playPause: "Pausar animación",
+    film: "Dos manos sostienen una hamburguesa con queso fundido, tocineta y carne desmechada, a la luz de las brasas.",
   },
 };
 

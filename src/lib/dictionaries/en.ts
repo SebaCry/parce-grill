@@ -3,21 +3,19 @@ import type { Dictionary } from "./es";
 /**
  * Copy en inglés. No es una traducción literal: el público anglo de Utah y
  * California responde a otra cadencia, y varias frases vienen de sus propios
- * captions en inglés ("This isn't just any burger").
+ * captions en inglés.
  */
 export const en: Dictionary = {
   meta: {
-    title: "El Parce Grill · Colombian gourmet burgers",
+    title: "El Parce Grill · Colombian burgers in Utah and Temecula",
     description:
-      "Colombian food truck in Utah and Temecula. La Colombiana, mazorcada and real fire with criollo seasoning. Order on DoorDash or come by the truck.",
+      "Colombian burger food truck: shoestring potato, criollo chimichurri and bacon on a brioche bun. Open nights in Temecula. Order on DoorDash or WhatsApp.",
     ogAlt: "La Colombiana, El Parce Grill's signature burger",
   },
 
   nav: {
-    burger: "La Colombiana",
-    story: "Story",
     menu: "Menu",
-    gallery: "Gallery",
+    gallery: "Photos",
     locations: "Find us",
     order: "Order",
     skipToContent: "Skip to content",
@@ -25,92 +23,72 @@ export const en: Dictionary = {
     menuClose: "Close menu",
   },
 
+  status: {
+    open: "Open in {city}, closes at {time}",
+    today: "Today in {city} from {time}",
+    tomorrow: "Tomorrow in {city} from {time}",
+    later: "{day} in {city} from {time}",
+    fallback: "{city}, nights",
+    days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  },
+
   hero: {
-    eyebrow: "Colombian food truck · Utah & Temecula",
-    // Dos líneas, como el español: el titular comparte pantalla con la
-    // hamburguesa armada. "This isn't just any burger" pedía tres y la empujaba
-    // fuera de plano.
-    title: ["Not just", "another burger"],
-    lead: "It's La Colombiana. Criollo seasoning, real fire, and that one bite that tastes like home.",
-    cta: "Order now",
-    ctaSecondary: "See the menu",
-    scroll: "Scroll to take it apart",
+    greeting: "Ey,",
+    title: "Colombian burgers",
+    cta: "See the menu",
+    scroll: "Scroll to dive in",
   },
 
-  burger: {
-    eyebrow: "01 — La Colombiana",
-    title: ["Layer", "by layer"],
-    lead: "Eight pieces. Not one of them filler.",
-    outroTitle: ["And it ships", "in its box"],
-    outroLead: "Ready in minutes, packed the right way, hot until the first bite.",
-    cta: "Order La Colombiana",
-    hint: "Keep scrolling",
-    staticNote: "The eight ingredients in La Colombiana, base to bun.",
-  },
-
-  story: {
-    eyebrow: "02 — Story",
-    title: ["From Colombia", "to here"],
-    panels: [
-      {
-        kicker: "The start",
-        title: "It began as an idea",
-        body: "A dream that started with an idea, a lot of long nights, and a recipe we don't negotiate. Today it's served in every burger.",
-      },
-      {
-        kicker: "The truck",
-        title: "We parked in Utah",
-        body: "One food truck, one grill, and the seasoning we brought from home. Word got around and the line formed itself.",
-      },
-      {
-        kicker: "Going further",
-        title: "Then came Temecula",
-        body: "Same fire, same recipe, new corner. California now knows exactly what Colombia tastes like.",
-      },
-      {
-        kicker: "The promise",
-        title: "Pure criollo love",
-        body: "Tradition, seasoning, and the kind of touch you don't learn — you inherit it. In every bite.",
-      },
-    ],
-  },
+  film: [
+    { title: "Melted cheese", body: "A recipe we don't negotiate and a lot of hours on the grill." },
+    { title: "Bacon", body: "The kind that hangs over the edge and doesn't ask permission." },
+    { title: "Pulled beef", body: "Slow. The most criollo of them all." },
+    { title: "It's inherited", body: "You can't learn this seasoning. It's in every bite." },
+    { title: "From Colombia to here", body: "We parked in Utah with one grill. Now in Temecula too: same fire, new corner." },
+  ],
 
   menu: {
-    eyebrow: "03 — The menu",
-    title: ["Straight off", "the grill"],
-    lead: "Colombian gourmet burgers, house fries, and the mazorcada everybody asks for.",
-    priceNote: "Prices and availability on DoorDash.",
-    orderItem: "Order",
+    title: "The menu",
+    priceNote: "Today's prices and availability on DoorDash.",
+    noPhoto: "Ask at the window",
+    whatsapp: "Order on WhatsApp",
+    message: "Hi! I'd like to order:",
+    add: "Add",
+    remove: "Remove",
+    prev: "Previous item",
+    next: "Next item",
   },
 
   gallery: {
-    eyebrow: "04 — Gallery",
-    title: ["El Parce", "live"],
-    lead: "What comes out of the truck, no extra filters.",
+    title: "Go ahead, crave it",
     follow: "Follow us on Instagram",
   },
 
   order: {
-    eyebrow: "05 — Ordering",
-    title: ["Order up"],
-    lead: "Delivery through DoorDash, or message us directly and we'll have it ready when you pull up.",
+    title: "Order up",
+    lead: "Delivery through DoorDash, or message us and we'll have it ready when you pull up.",
     doordash: "Order on DoorDash",
     whatsapp: "Message on WhatsApp",
-    call: "Call us",
+    whatsappText: "Hi! I'd like to place an order.",
+    call: "Or call:",
   },
 
   locations: {
-    eyebrow: "06 — Find us",
-    title: ["Come", "find us"],
+    title: "Find us",
     hoursLabel: "Hours",
     directions: "Get directions",
-    soon: "Hours to be confirmed",
+    soon: "Address and hours coming soon",
+  },
+
+  bar: {
+    order: "Order",
+    directions: "Directions",
   },
 
   footer: {
-    tagline: "The taste of Colombia you feel in your soul.",
+    tagline: "The taste of Colombia you feel in your soul",
     rights: "All rights reserved.",
-    madeWith: "Made with fire in Utah.",
+    madeWith: "Made with fire in Utah and Temecula.",
     nav: "Navigation",
     contact: "Contact",
   },
@@ -118,6 +96,6 @@ export const en: Dictionary = {
   a11y: {
     langLabel: "Language",
     switchTo: "Ver en español",
-    playPause: "Pause animation",
+    film: "Two hands holding a burger with melted cheese, bacon and pulled beef, lit by glowing embers.",
   },
 };

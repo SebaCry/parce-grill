@@ -1,27 +1,21 @@
 import type { Metadata } from "next";
-import { Archivo, Inter_Tight } from "next/font/google";
+import { Dela_Gothic_One, Figtree, Yellowtail } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { SITE, LOCATIONS } from "@/data/site";
 import { LOCALES, getDictionary, isLocale, type Locale } from "@/lib/i18n";
 
-/**
- * Archivo con el eje de anchura activo: los titulares se estiran a ~112% para
- * dar presencia de cartel de food truck sin recurrir a una condensada genérica.
- */
-const archivo = Archivo({
-  subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
-  display: "swap",
-});
+/** Titulares y el PARCE gigante del 3D. Un solo peso. */
+const dela = Dela_Gothic_One({ weight: "400", subsets: ["latin"], variable: "--font-dela", display: "swap" });
 
-const interTight = Inter_Tight({
-  subsets: ["latin"],
-  variable: "--font-inter-tight",
-  display: "swap",
-});
+/** Letra de brocha, la misma familia del "Parce" del logo. Se usa poco. */
+const yellowtail = Yellowtail({ weight: "400", subsets: ["latin"], variable: "--font-yellowtail", display: "swap" });
+
+const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
+
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
@@ -87,20 +81,12 @@ function structuredData(lang: Locale) {
           addressCountry: "US",
         }
       : undefined,
-    openingHoursSpecification: [
-      {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        opens: "18:00",
-        closes: "23:00",
-      },
-      {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Saturday"],
-        opens: "20:00",
-        closes: "24:00",
-      },
-    ],
+    openingHoursSpecification: loc.schedule.map((s) => ({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: s.days.map((d) => DAY_NAMES[d]),
+      opens: hhmm(s.open),
+      closes: hhmm(s.close),
+    })),
   }));
 }
 
@@ -116,16 +102,15 @@ export default async function LangLayout({
   const dict = getDictionary(lang);
 
   return (
-    <html lang={lang} className={`${archivo.variable} ${interTight.variable}`}>
+    <html lang={lang} className={`${dela.variable} ${yellowtail.variable} ${figtree.variable}`}>
       <body className="antialiased">
         <a
           href="#contenido"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-amarillo focus:px-5 focus:py-2.5 focus:font-semibold focus:text-carbon"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-tinta focus:px-5 focus:py-2.5 focus:font-semibold focus:text-amarillo"
         >
           {dict.nav.skipToContent}
         </a>
         <SmoothScroll />
-        <div className="grain-overlay" aria-hidden="true" />
         {children}
         <script
           type="application/ld+json"
